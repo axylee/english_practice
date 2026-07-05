@@ -275,7 +275,8 @@ body {
   min-height: 26px;
   visibility: hidden;
 }
-.single-ctx.show { visibility: visible; }
+.single-ctx.show { visibility: visible; cursor: pointer; }
+.single-ctx.ctx-hi { color: var(--accent2); }
 .single-ctx .verb-hi {
   color: var(--accent);
   font-weight: 700;
@@ -521,7 +522,7 @@ input[type=range] {
       </div>
       <div class="single-word" id="single-word" onclick="speakOne()">—</div>
       <div class="single-emoji" id="single-emoji"></div>
-      <div class="single-ctx" id="single-ctx"></div>
+      <div class="single-ctx" id="single-ctx" onclick="speakCtx()"></div>
       <div class="trans" id="trans"></div>
       <button class="ttbtn" id="ttbtn" onclick="toggleT()">[ 顯示中文 ]</button>
     </div>
@@ -553,7 +554,7 @@ input[type=range] {
       <button class="btn btn-next" onclick="next()">下一 →</button>
     </div>
 
-    <div class="hint" id="hint">點任一項目可朗讀</div>
+    <div class="hint" id="hint">點單字或例句可單獨朗讀</div>
   </div>
 
 </div>
@@ -981,6 +982,20 @@ function ctx(item) {
   const raw = lang === "de" ? item.ctx_de : item.ctx_en;
   return raw ? raw.replace(/\{(.+?)\}/g, '<span class="verb-hi">$1</span>') : "";
 }
+function ctxPlain(item) {
+  const raw = lang === "de" ? item.ctx_de : item.ctx_en;
+  return raw ? raw.replace(/[{}]/g, "") : "";
+}
+function speakCtx() {
+  if (!pool.length) return;
+  const item = pool[singleIdx];
+  const sentence = ctxPlain(item);
+  if (!sentence) return;
+  stopAll();
+  const el = document.getElementById("single-ctx");
+  el.classList.add("ctx-hi");
+  utter(sentence, () => el.classList.remove("ctx-hi"));
+}
 function hasZh(item) { return item.c !== "letter"; }
 function recomputePool() {
   pool = ITEMS.filter(i => i.c === category && !(i.de_only && lang === "en"));
@@ -1160,7 +1175,19 @@ function stopAll() {
 // ── Single mode nav ──
 function speakOne() {
   if (!pool.length) return;
-  playItem(pool[singleIdx], null);
+  const item = pool[singleIdx];
+  const sentence = ctxPlain(item);
+  stopAll();
+  const wordEl = document.getElementById("single-word");
+  wordEl.classList.add("hi");
+  utter(txt(item), () => {
+    wordEl.classList.remove("hi");
+    if (sentence) {
+      const ctxEl = document.getElementById("single-ctx");
+      ctxEl.classList.add("ctx-hi");
+      setTimeout(() => utter(sentence, () => ctxEl.classList.remove("ctx-hi")), 200);
+    }
+  });
 }
 function next() {
   if (!pool.length) return;
