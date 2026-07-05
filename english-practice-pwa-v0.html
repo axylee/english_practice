@@ -182,9 +182,11 @@ body {
 .grid.cat-food, .grid.cat-drink, .grid.cat-color, .grid.cat-body,
 .grid.cat-clothing, .grid.cat-room, .grid.cat-school_items,
 .grid.cat-weather, .grid.cat-time, .grid.cat-place,
-.grid.cat-season, .grid.cat-day, .grid.cat-month {
+.grid.cat-season, .grid.cat-day, .grid.cat-month,
+.grid.cat-a1, .grid.cat-gram {
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
 }
+.grid.cat-gram { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
 .grid-card {
   background: var(--surface2);
   border: 1px solid var(--border);
@@ -258,6 +260,8 @@ body {
   word-break: break-word;
   cursor: pointer;
 }
+/* A1 / 文法模式：主字縮小，讓例句與主字差距不要太大 */
+.single-view.compact .single-word { font-size: clamp(28px, 7vw, 44px); height: 84px; }
 .single-word.hi { color: var(--accent); }
 .single-emoji {
   font-size: 56px;
@@ -266,21 +270,44 @@ body {
   margin-top: 4px;
   min-height: 64px;
 }
+.single-view.compact .single-emoji { font-size: 40px; min-height: 46px; }
 .single-ctx {
   font-size: 15px;
   text-align: center;
   color: var(--muted);
-  line-height: 1.6;
-  margin-top: 4px;
+  line-height: 1.7;
+  margin-top: 6px;
   min-height: 26px;
   visibility: hidden;
 }
-.single-ctx.show { visibility: visible; cursor: pointer; }
+/* A1 例句放大，接近主字 */
+.single-view.compact .single-ctx { font-size: clamp(17px, 4.6vw, 22px); color: var(--text); }
+.single-ctx.show { visibility: visible; }
 .single-ctx.ctx-hi { color: var(--accent2); }
 .single-ctx .verb-hi {
   color: var(--accent);
   font-weight: 700;
 }
+/* 例句中可單點發音的字（仿 V1） */
+.single-ctx .exw {
+  display: inline-block;
+  padding: 2px 4px;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background 0.12s, color 0.12s;
+}
+.single-ctx .exw:hover, .single-ctx .exw:active { background: rgba(78,203,138,0.2); color: var(--accent); }
+.single-ctx .exw.hi { background: var(--accent); color: #04120a; }
+.single-exzh {
+  font-size: 14px;
+  color: var(--accent2);
+  text-align: center;
+  line-height: 1.6;
+  margin-top: 6px;
+  min-height: 22px;
+  visibility: hidden;
+}
+.single-exzh.show { visibility: visible; }
 .trans {
   font-size: 15px;
   color: var(--accent2);
@@ -522,8 +549,9 @@ input[type=range] {
       </div>
       <div class="single-word" id="single-word" onclick="speakOne()">—</div>
       <div class="single-emoji" id="single-emoji"></div>
-      <div class="single-ctx" id="single-ctx" onclick="speakCtx()"></div>
       <div class="trans" id="trans"></div>
+      <div class="single-ctx" id="single-ctx"></div>
+      <div class="single-exzh" id="single-exzh"></div>
       <button class="ttbtn" id="ttbtn" onclick="toggleT()">[ 顯示中文 ]</button>
     </div>
   </div>
@@ -964,8 +992,177 @@ const CAT_EMOJI = {
   food:"🍞", drink:"🥤", color:"🎨", body:"👁️",
   clothing:"👕", room:"🏠", school_items:"📚",
   weather:"☀️", time:"⏰", place:"📍", season:"🌸",
-  day:"📅", month:"📆"
+  day:"📅", month:"📆",
+  a1:"📖", gram:"📝"
 };
+
+// ── A1 檢定專屬類別標籤 ──
+CAT_LABEL.a1 = "A1 單字";
+CAT_LABEL.gram = "A1 文法";
+
+// ── 類別下拉選單結構（依語言動態產生）──
+const MENU_BASE = [["letter","🔤 字母"],["number","🔢 數字"],["verb","⚡ 動詞"]];
+const MENU_NOUN = [
+  ["family","👨‍👩‍👧 親屬"],["body","👁️ 身體"],["color","🎨 顏色"],["clothing","👕 衣物"],
+  ["food","🍞 食物"],["drink","🥤 飲料"],["fruit","🍎 水果"],["animal","🐶 動物"],
+  ["weather","☀️ 天氣"],["room","🏠 房間家具"],["school_items","📚 學校用品"],
+  ["transport","🚌 交通"],["place","📍 地點"],["time","⏰ 時間"],["season","🌸 季節"],
+  ["day","📅 星期"],["month","📆 月份"]
+];
+const MENU_A1 = [["a1","📖 A1 單字"],["gram","📝 A1 文法"]];
+
+function buildCatMenu() {
+  const s = document.getElementById("csel");
+  s.innerHTML = "";
+  function grp(label, items) {
+    const og = document.createElement("optgroup");
+    og.label = label;
+    items.forEach(([v,t]) => {
+      const o = document.createElement("option");
+      o.value = v; o.textContent = t; og.appendChild(o);
+    });
+    s.appendChild(og);
+  }
+  if (lang === "de") grp("── A1 檢定 ──", MENU_A1);   // 德文模式才有 A1
+  grp("── 基礎 ──", MENU_BASE);
+  grp("── 名詞 ──", MENU_NOUN);
+  // 若目前類別在此語言不存在（如英文選了 a1），退回預設
+  const valid = [...s.querySelectorAll("option")].some(o => o.value === category);
+  if (!valid) category = "letter";
+  s.value = category;
+}
+
+// ── A1 單字（Goethe A1 Fit1，德文＋中文＋官方例句）──
+// 批次 1：A–B（其餘 C–Z 待補）
+const A1_WORDS = [
+  {c:"a1", de:"ab", zh:"從…起", ex:"Ab morgen haben wir Ferien.", exZh:"從明天起我們放假。"},
+  {c:"a1", de:"aber", zh:"但是", ex:"Der Film ist traurig, aber sehr schön.", exZh:"這部電影很悲傷，但很好看。"},
+  {c:"a1", de:"abfahren", zh:"出發、開走", ex:"Der Zug fährt gleich ab.", exZh:"火車馬上要開了。"},
+  {c:"a1", de:"abgeben", zh:"交出、繳交", ex:"Kann ich das Buch hier abgeben?", exZh:"我可以把書交在這裡嗎？"},
+  {c:"a1", de:"abholen", zh:"接（人）、取（物）", ex:"Ich hole dich am Bahnhof ab.", exZh:"我去火車站接你。"},
+  {c:"a1", de:"die Achtung", zh:"注意", ex:"Achtung! Jetzt fängt es an.", exZh:"注意！現在開始了。"},
+  {c:"a1", de:"die Adresse", zh:"地址", ex:"Ich weiß die Adresse nicht.", exZh:"我不知道地址。"},
+  {c:"a1", de:"die Ahnung", zh:"頭緒、概念", ex:"Ich habe keine Ahnung!", exZh:"我完全不知道！"},
+  {c:"a1", de:"alle", zh:"全部、所有人", ex:"Sind alle da?", exZh:"大家都到了嗎？"},
+  {c:"a1", de:"allein", zh:"獨自", ex:"Er arbeitet gern allein.", exZh:"他喜歡獨自工作。"},
+  {c:"a1", de:"also", zh:"所以、那麼", ex:"Du kannst also bei uns schlafen.", exZh:"所以你可以睡我們這。"},
+  {c:"a1", de:"alt", zh:"老的、舊的", ex:"Wie alt bist du?", exZh:"你幾歲？"},
+  {c:"a1", de:"das Alter", zh:"年齡", ex:"Alter: 15 Jahre", exZh:"年齡：15 歲。"},
+  {c:"a1", de:"an", zh:"在…旁、在…上", ex:"Am Abend gehen wir ans Meer.", exZh:"晚上我們去海邊。"},
+  {c:"a1", de:"ander-", zh:"其他的", ex:"Die andere finde ich schöner.", exZh:"我覺得另一個比較好看。"},
+  {c:"a1", de:"der Anfang", zh:"開始", ex:"Am Anfang ist das Buch langweilig.", exZh:"這本書一開始很無聊。"},
+  {c:"a1", de:"anfangen", zh:"開始", ex:"Fängst du an?", exZh:"你要開始了嗎？"},
+  {c:"a1", de:"die Angst", zh:"害怕、恐懼", ex:"Er hat Angst.", exZh:"他很害怕。"},
+  {c:"a1", de:"ankommen", zh:"抵達", ex:"Wann kommt ihr in Berlin an?", exZh:"你們什麼時候到柏林？"},
+  {c:"a1", de:"anrufen", zh:"打電話", ex:"Ich rufe dich morgen an.", exZh:"我明天打電話給你。"},
+  {c:"a1", de:"der Anruf", zh:"來電", ex:"Ich warte auf deinen Anruf.", exZh:"我等你的電話。"},
+  {c:"a1", de:"der Anrufbeantworter", zh:"電話答錄機", ex:"Sind Nachrichten auf dem Anrufbeantworter?", exZh:"答錄機上有留言嗎？"},
+  {c:"a1", de:"die Antwort", zh:"答案", ex:"Weißt du die Antwort?", exZh:"你知道答案嗎？"},
+  {c:"a1", de:"antworten", zh:"回答", ex:"Warum antwortest du nicht?", exZh:"你為什麼不回答？"},
+  {c:"a1", de:"die Anzeige", zh:"廣告、啟事", ex:"Lies bitte die Anzeige in der Zeitung!", exZh:"請讀報上的廣告！"},
+  {c:"a1", de:"der Apfel", zh:"蘋果", ex:"Schmeckt dir der Apfel?", exZh:"這蘋果好吃嗎？", emoji:"🍎"},
+  {c:"a1", de:"die Apotheke", zh:"藥局", ex:"Das bekommen Sie in der Apotheke.", exZh:"這個您可以在藥局買到。"},
+  {c:"a1", de:"der Appetit", zh:"食慾", ex:"Guten Appetit!", exZh:"祝好胃口！"},
+  {c:"a1", de:"die Arbeit", zh:"工作", ex:"War die Physikarbeit schwer?", exZh:"物理作業難嗎？"},
+  {c:"a1", de:"arbeiten", zh:"工作", ex:"Mein Vater arbeitet bei einer Autofirma.", exZh:"我爸在汽車公司上班。"},
+  {c:"a1", de:"arbeitslos", zh:"失業的", ex:"Meine Mutter ist arbeitslos.", exZh:"我媽失業了。"},
+  {c:"a1", de:"der Arm", zh:"手臂", ex:"Mein Arm tut weh.", exZh:"我的手臂痛。", emoji:"💪"},
+  {c:"a1", de:"der Artikel", zh:"文章、冠詞", ex:"Der Artikel ist sehr interessant.", exZh:"這篇文章很有趣。"},
+  {c:"a1", de:"der Arzt", zh:"醫生", ex:"Er war beim Arzt.", exZh:"他去看了醫生。", emoji:"🧑‍⚕️"},
+  {c:"a1", de:"die Ärztin", zh:"女醫生", ex:"Die Ärztin arbeitet im Krankenhaus.", exZh:"這位女醫生在醫院工作。", emoji:"🧑‍⚕️"},
+  {c:"a1", de:"auch", zh:"也", ex:"Ich möchte auch mitspielen.", exZh:"我也想一起玩。"},
+  {c:"a1", de:"auf", zh:"在…上", ex:"Die Zeitung ist auf dem Tisch.", exZh:"報紙在桌上。"},
+  {c:"a1", de:"aufmachen", zh:"打開", ex:"Kannst du das Fenster aufmachen?", exZh:"你可以打開窗戶嗎？"},
+  {c:"a1", de:"aufpassen", zh:"注意、當心", ex:"Könnt ihr bitte aufpassen?", exZh:"你們可以注意一下嗎？"},
+  {c:"a1", de:"aufräumen", zh:"整理、收拾", ex:"Räum bitte dein Zimmer auf.", exZh:"請整理你的房間。"},
+  {c:"a1", de:"aufstehen", zh:"起床", ex:"Um acht Uhr stehen wir auf.", exZh:"我們八點起床。"},
+  {c:"a1", de:"das Auge", zh:"眼睛", ex:"Seine Augen sind grün.", exZh:"他的眼睛是綠色的。", emoji:"👁️"},
+  {c:"a1", de:"aus", zh:"從…來", ex:"Ich komme aus Deutschland.", exZh:"我來自德國。"},
+  {c:"a1", de:"der Ausflug", zh:"郊遊、遠足", ex:"Wir machen einen Ausflug.", exZh:"我們去郊遊。"},
+  {c:"a1", de:"das Ausland", zh:"國外", ex:"Mein Vater war lange im Ausland.", exZh:"我爸在國外待了很久。"},
+  {c:"a1", de:"aussehen", zh:"看起來", ex:"Du siehst heute hübsch aus.", exZh:"你今天看起來很漂亮。"},
+  {c:"a1", de:"aussteigen", zh:"下車", ex:"Du musst am Marktplatz aussteigen.", exZh:"你要在市集廣場下車。"},
+  {c:"a1", de:"das Auto", zh:"汽車", ex:"Wir kommen mit dem Auto.", exZh:"我們開車來。", emoji:"🚗"},
+  {c:"a1", de:"der Automat", zh:"自動販賣機", ex:"Die Fahrkarte bekommst du am Automaten.", exZh:"車票在自動售票機買。"},
+  {c:"a1", de:"das Baby", zh:"嬰兒", ex:"Meine Schwester ist noch ein Baby.", exZh:"我妹還是個嬰兒。", emoji:"👶"},
+  {c:"a1", de:"das Bad", zh:"浴室", ex:"Wo ist das Bad?", exZh:"浴室在哪裡？", emoji:"🛁"},
+  {c:"a1", de:"der Bahnhof", zh:"火車站", ex:"Wir gehen zum Bahnhof.", exZh:"我們去火車站。", emoji:"🚉"},
+  {c:"a1", de:"der Bahnsteig", zh:"月台", ex:"Der Zug kommt auf Bahnsteig zehn an.", exZh:"火車在第十月台進站。"},
+  {c:"a1", de:"bald", zh:"很快、不久", ex:"Bis bald!", exZh:"回頭見！"},
+  {c:"a1", de:"der Ball", zh:"球", ex:"Wir spielen mit dem Ball.", exZh:"我們玩球。", emoji:"⚽"},
+  {c:"a1", de:"die Banane", zh:"香蕉", ex:"Kann ich eine Banane haben?", exZh:"我可以吃根香蕉嗎？", emoji:"🍌"},
+  {c:"a1", de:"die Band", zh:"樂團", ex:"Die Schülerband spielt heute.", exZh:"學生樂團今天表演。", emoji:"🎸"},
+  {c:"a1", de:"der Basketball", zh:"籃球", ex:"Meine Hobbys sind Basketball und Musik.", exZh:"我的嗜好是籃球和音樂。", emoji:"🏀"},
+  {c:"a1", de:"basteln", zh:"做手工", ex:"Basteln ist mein Hobby.", exZh:"做手工是我的嗜好。", emoji:"✂️"},
+  {c:"a1", de:"der Bauch", zh:"肚子", ex:"Mein Bauch tut weh.", exZh:"我肚子痛。"},
+  {c:"a1", de:"der Baum", zh:"樹", ex:"Die Bäume sind schon grün.", exZh:"樹已經綠了。", emoji:"🌳"},
+  {c:"a1", de:"bedeuten", zh:"意思是", ex:"Was bedeutet das?", exZh:"這是什麼意思？"},
+  {c:"a1", de:"bei", zh:"在…旁、在…家", ex:"Er wohnt bei seinen Freunden.", exZh:"他住在朋友家。"},
+  {c:"a1", de:"beide", zh:"兩個都", ex:"Wir beide sind immer zusammen.", exZh:"我們倆總是在一起。"},
+  {c:"a1", de:"bekommen", zh:"得到", ex:"Was bekommst du zum Geburtstag?", exZh:"你生日會收到什麼？"},
+  {c:"a1", de:"der Beruf", zh:"職業", ex:"Was ist deine Mutter von Beruf?", exZh:"你媽媽做什麼工作？"},
+  {c:"a1", de:"besetzt", zh:"被佔用的", ex:"Der Platz ist besetzt.", exZh:"這位子有人了。"},
+  {c:"a1", de:"besonders", zh:"特別", ex:"Das finde ich besonders interessant.", exZh:"我覺得這特別有趣。"},
+  {c:"a1", de:"besser", zh:"更好", ex:"Hoffentlich geht es dir bald besser.", exZh:"希望你快點好起來。"},
+  {c:"a1", de:"besuchen", zh:"拜訪", ex:"Im Sommer besuche ich dich.", exZh:"夏天我去看你。"},
+  {c:"a1", de:"das Bett", zh:"床", ex:"Wann gehst du ins Bett?", exZh:"你什麼時候睡覺？", emoji:"🛏️"},
+  {c:"a1", de:"bezahlen", zh:"付錢", ex:"Wo muss ich bezahlen?", exZh:"我要在哪付錢？", emoji:"💰"},
+  {c:"a1", de:"die Bibliothek", zh:"圖書館", ex:"In der Bibliothek gibt es viele Bücher.", exZh:"圖書館有很多書。", emoji:"📚"},
+  {c:"a1", de:"billig", zh:"便宜的", ex:"Die Brötchen sind hier billig.", exZh:"這裡的小麵包很便宜。"},
+  {c:"a1", de:"bis", zh:"直到", ex:"Wir haben bis ein Uhr Unterricht.", exZh:"我們上課到一點。"},
+  {c:"a1", de:"bisschen", zh:"一點點", ex:"Ich helfe dir ein bisschen.", exZh:"我幫你一點。"},
+  {c:"a1", de:"bitte", zh:"請", ex:"Können Sie mir bitte helfen?", exZh:"您可以幫我嗎？"},
+  {c:"a1", de:"bleiben", zh:"停留", ex:"Wir bleiben zu Hause.", exZh:"我們待在家。"},
+  {c:"a1", de:"der Bleistift", zh:"鉛筆", ex:"Hier ist dein Bleistift.", exZh:"這是你的鉛筆。", emoji:"✏️"},
+  {c:"a1", de:"blöd", zh:"笨的、討厭的", ex:"Ich finde dich blöd!", exZh:"我覺得你很討厭！"},
+  {c:"a1", de:"die Blume", zh:"花", ex:"Hier sind Blumen für dich.", exZh:"這些花給你。", emoji:"🌸"},
+  {c:"a1", de:"die Bluse", zh:"女襯衫", ex:"Ich möchte eine rote Bluse.", exZh:"我想要一件紅色女襯衫。", emoji:"👚"},
+  {c:"a1", de:"brauchen", zh:"需要", ex:"Ich brauche einen Taschenrechner.", exZh:"我需要一個計算機。"},
+  {c:"a1", de:"der Brief", zh:"信", ex:"Sie bekommt viele Briefe.", exZh:"她收到很多信。", emoji:"✉️"},
+  {c:"a1", de:"bringen", zh:"帶來", ex:"Ich bringe dir die Bücher morgen.", exZh:"我明天把書帶給你。"},
+  {c:"a1", de:"das Brot", zh:"麵包", ex:"Wir müssen Brot kaufen.", exZh:"我們得買麵包。", emoji:"🍞"},
+  {c:"a1", de:"das Brötchen", zh:"小麵包", ex:"Ich esse lieber Brötchen.", exZh:"我比較喜歡吃小麵包。", emoji:"🥖"},
+  {c:"a1", de:"das Buch", zh:"書", ex:"Die Bücher sind im Rucksack.", exZh:"書在背包裡。", emoji:"📖"},
+  {c:"a1", de:"der Bus", zh:"公車", ex:"Sie fährt mit dem Bus.", exZh:"她搭公車。", emoji:"🚌"},
+];
+
+// ── A1 文法（概念＋官方例句）──
+const GRAMMAR = [
+  {c:"gram", de:"Präsens 現在式", zh:"描述現在或習慣性的動作", ex:"Ich spiele jeden Tag Fußball.", exZh:"我每天踢足球。"},
+  {c:"gram", de:"Präteritum: haben", zh:"haben 的過去式", ex:"Ich hatte keine Lust.", exZh:"我當時沒興致。"},
+  {c:"gram", de:"Präteritum: sein", zh:"sein 的過去式", ex:"Er war nicht zu Hause.", exZh:"他當時不在家。"},
+  {c:"gram", de:"Imperativ (du) 命令式", zh:"對「你」下命令", ex:"Geh bitte nach Hause!", exZh:"請回家吧！"},
+  {c:"gram", de:"Imperativ (ihr) 命令式", zh:"對「你們」下命令", ex:"Kommt bitte mit!", exZh:"請一起來！"},
+  {c:"gram", de:"Modalverb: können", zh:"能、會（能力）", ex:"Kannst du Gitarre spielen?", exZh:"你會彈吉他嗎？"},
+  {c:"gram", de:"Modalverb: wollen", zh:"想要（意願）", ex:"Er will Biologie studieren.", exZh:"他想讀生物。"},
+  {c:"gram", de:"Modalverb: müssen", zh:"必須", ex:"Ihr müsst die Hausaufgaben machen.", exZh:"你們必須做作業。"},
+  {c:"gram", de:"Modalverb: möchten", zh:"想要（禮貌）", ex:"Ich möchte mitkommen.", exZh:"我想一起去。"},
+  {c:"gram", de:"Konjunktiv II: möchte", zh:"客氣的請求／願望", ex:"Möchtest du eine Tasse Tee?", exZh:"你想來杯茶嗎？"},
+  {c:"gram", de:"Trennbare Verben 可分動詞", zh:"字首會分開放到句尾", ex:"Wann fängt der Film an?", exZh:"電影什麼時候開始？"},
+  {c:"gram", de:"Genus: der/die/das", zh:"名詞有陽/陰/中三性", ex:"der Tisch, die Lampe, das Bett", exZh:"桌子、燈、床。"},
+  {c:"gram", de:"Numerus 單複數", zh:"名詞的單數與複數", ex:"eine Fahrkarte, drei Fahrkarten", exZh:"一張車票、三張車票。"},
+  {c:"gram", de:"Nominativ 主格", zh:"當主詞用", ex:"Der Junge ist da.", exZh:"那男孩在那裡。"},
+  {c:"gram", de:"Akkusativ 受格", zh:"當直接受詞用", ex:"Ich nehme einen Teller Suppe.", exZh:"我要一盤湯。"},
+  {c:"gram", de:"Dativ 與格", zh:"當間接受詞用", ex:"Gib mir bitte das Buch.", exZh:"請把書給我。"},
+  {c:"gram", de:"Genitiv 屬格", zh:"表所屬（僅專有名詞）", ex:"Das ist Gerdas Rucksack.", exZh:"那是 Gerda 的背包。"},
+  {c:"gram", de:"Definit 定冠詞", zh:"特定的（der/die/das）", ex:"Der Tisch ist neu.", exZh:"這張桌子是新的。"},
+  {c:"gram", de:"Indefinit 不定冠詞", zh:"泛指的（ein/eine）", ex:"Das ist ein Tisch.", exZh:"這是一張桌子。"},
+  {c:"gram", de:"kein 否定冠詞", zh:"沒有、不是", ex:"Er ist kein Lehrer.", exZh:"他不是老師。"},
+  {c:"gram", de:"Possessiv 所有格", zh:"我的、你的…", ex:"Das ist mein Bruder.", exZh:"這是我哥。"},
+  {c:"gram", de:"Demonstrativ: dieser", zh:"這個", ex:"Dieser Tisch ist schön.", exZh:"這張桌子很漂亮。"},
+  {c:"gram", de:"Pronomen Akkusativ", zh:"受格代名詞", ex:"Ich liebe dich.", exZh:"我愛你。"},
+  {c:"gram", de:"Pronomen Dativ", zh:"與格代名詞", ex:"Ich danke dir.", exZh:"我謝謝你。"},
+  {c:"gram", de:"Fragewort: Wer/Was", zh:"誰／什麼", ex:"Wer ist das?", exZh:"這是誰？"},
+  {c:"gram", de:"Adjektiv prädikativ", zh:"形容詞作敘述", ex:"Das Haus ist neu.", exZh:"這房子是新的。"},
+  {c:"gram", de:"Komparation 比較", zh:"比較級", ex:"Ich möchte lieber ein Eis.", exZh:"我比較想要冰淇淋。"},
+  {c:"gram", de:"Präposition temporal", zh:"時間介系詞", ex:"Am Sonntag spielen wir.", exZh:"星期日我們玩。"},
+  {c:"gram", de:"Präposition lokal", zh:"地點介系詞", ex:"Wir spielen im Park.", exZh:"我們在公園玩。"},
+  {c:"gram", de:"Präposition modal", zh:"方式介系詞", ex:"Ich fahre mit dem Auto.", exZh:"我開車去。"},
+  {c:"gram", de:"Negation: nicht", zh:"否定（不）", ex:"Ich verstehe dich nicht.", exZh:"我聽不懂你。"},
+  {c:"gram", de:"Satzverbindung", zh:"連接詞 und/oder/aber", ex:"Möchtest du Tee oder Kaffee?", exZh:"你要茶還是咖啡？"},
+  {c:"gram", de:"Wortbildung: -in", zh:"陰性字尾 -in", ex:"der Lehrer, die Lehrerin", exZh:"男老師、女老師。"},
+  {c:"gram", de:"Wortbildung: un-/-los", zh:"un-（不）、-los（無）", ex:"unglücklich, arbeitslos", exZh:"不快樂的、失業的。"},
+];
 
 // ── State ──
 let lang = localStorage.getItem("ep-lang-v0") === "de" ? "de" : "en";
@@ -976,29 +1173,21 @@ let singleIdx = 0;
 let showT = false;
 let allPlaying = false;
 
+function isA1() { return category === "a1" || category === "gram"; }
 function txt(item) { return lang === "de" ? item.de : item.en; }
-function ctx(item) {
-  if (item.c !== "verb") return "";
-  const raw = lang === "de" ? item.ctx_de : item.ctx_en;
-  return raw ? raw.replace(/\{(.+?)\}/g, '<span class="verb-hi">$1</span>') : "";
-}
-function ctxPlain(item) {
+function emojiFor2(item) { return item.emoji || emojiFor(item); }
+// 例句純文字（給 TTS / 逐字用）：a1/gram 用 item.ex；兒童動詞用 ctx
+function exText(item) {
+  if (item.ex) return item.ex;
   const raw = lang === "de" ? item.ctx_de : item.ctx_en;
   return raw ? raw.replace(/[{}]/g, "") : "";
 }
-function speakCtx() {
-  if (!pool.length) return;
-  const item = pool[singleIdx];
-  const sentence = ctxPlain(item);
-  if (!sentence) return;
-  stopAll();
-  const el = document.getElementById("single-ctx");
-  el.classList.add("ctx-hi");
-  utter(sentence, () => el.classList.remove("ctx-hi"));
-}
+function exZh(item) { return item.exZh || ""; }
 function hasZh(item) { return item.c !== "letter"; }
 function recomputePool() {
-  pool = ITEMS.filter(i => i.c === category && !(i.de_only && lang === "en"));
+  if (category === "a1") pool = A1_WORDS;
+  else if (category === "gram") pool = GRAMMAR;
+  else pool = ITEMS.filter(i => i.c === category && !(i.de_only && lang === "en"));
   if (singleIdx >= pool.length) singleIdx = 0;
 }
 
@@ -1058,6 +1247,7 @@ function render() {
   document.getElementById("single-view").style.display = mode === "single" ? "" : "none";
   document.getElementById("grid-controls").style.display = mode === "grid" ? "" : "none";
   document.getElementById("single-controls").style.display = mode === "single" ? "" : "none";
+  document.getElementById("single-view").classList.toggle("compact", isA1());
   // header always reflects current category
   document.querySelector(".cat-header .cat-emoji").textContent = CAT_EMOJI[category] || "";
   document.getElementById("cat-name").textContent = CAT_LABEL[category];
@@ -1078,7 +1268,7 @@ function renderGrid() {
     w.className = "g-word";
     w.textContent = txt(item);
     card.appendChild(w);
-    const e = emojiFor(item);
+    const e = emojiFor2(item);
     if (e) {
       const eEl = document.createElement("div");
       eEl.className = "g-emoji";
@@ -1097,20 +1287,55 @@ function renderGrid() {
   updateTtbtn();
 }
 
+function renderExampleWords(sentence, container) {
+  container.innerHTML = "";
+  sentence.split(/\s+/).forEach((w, i, arr) => {
+    const sp = document.createElement("span");
+    sp.className = "exw";
+    sp.textContent = w;
+    sp.addEventListener("click", ev => {
+      ev.stopPropagation();
+      if (!synth) return;
+      synth.cancel();
+      document.querySelectorAll(".single-ctx .exw.hi").forEach(e => e.classList.remove("hi"));
+      sp.classList.add("hi");
+      utter(w.replace(/[.,?!;:„“"]/g, ""), () => sp.classList.remove("hi"));
+    });
+    container.appendChild(sp);
+    if (i < arr.length - 1) container.appendChild(document.createTextNode(" "));
+  });
+}
+
 function renderSingle() {
   if (!pool.length) return;
   const item = pool[singleIdx];
-  document.getElementById("badge").textContent = (CAT_EMOJI[item.c] || "") + " " + CAT_LABEL[item.c];
+  const cat = category;
+  document.getElementById("badge").textContent = (CAT_EMOJI[cat] || "") + " " + (CAT_LABEL[cat] || "");
   document.getElementById("cnt").textContent = (singleIdx + 1) + " / " + pool.length;
   document.getElementById("single-word").textContent = txt(item);
-  document.getElementById("single-emoji").textContent = emojiFor(item);
+  document.getElementById("single-emoji").textContent = emojiFor2(item);
+  // 例句（a1/gram 用可點字；兒童動詞用高亮變位）
   const ctxEl = document.getElementById("single-ctx");
-  const ctxHtml = ctx(item);
-  ctxEl.innerHTML = ctxHtml;
-  ctxEl.classList.toggle("show", !!ctxHtml);
+  const ex = exText(item);
+  if (isA1() && ex) {
+    renderExampleWords(ex, ctxEl);
+    ctxEl.classList.add("show");
+  } else if (item.c === "verb") {
+    ctxEl.innerHTML = (lang === "de" ? item.ctx_de : item.ctx_en || "").replace(/\{(.+?)\}/g, '<span class="verb-hi">$1</span>');
+    ctxEl.classList.toggle("show", !!ex);
+  } else {
+    ctxEl.innerHTML = "";
+    ctxEl.classList.remove("show");
+  }
+  // 單字中文
   const trans = document.getElementById("trans");
   trans.textContent = (hasZh(item) && item.zh) ? item.zh : "";
-  trans.style.visibility = (showT && hasZh(item)) ? "visible" : "hidden";
+  trans.style.visibility = (showT && hasZh(item) && item.zh) ? "visible" : "hidden";
+  // 例句中文
+  const exzhEl = document.getElementById("single-exzh");
+  const ez = exZh(item);
+  exzhEl.textContent = ez;
+  exzhEl.classList.toggle("show", showT && !!ez);
   document.getElementById("prevbtn").disabled = pool.length <= 1;
   updateTtbtn();
 }
@@ -1176,7 +1401,7 @@ function stopAll() {
 function speakOne() {
   if (!pool.length) return;
   const item = pool[singleIdx];
-  const sentence = ctxPlain(item);
+  const sentence = exText(item);
   stopAll();
   const wordEl = document.getElementById("single-word");
   wordEl.classList.add("hi");
@@ -1246,6 +1471,9 @@ function setLang(L) {
   document.querySelectorAll(".lt").forEach(t => {
     t.classList.toggle("active", t.dataset.lang === L);
   });
+  buildCatMenu();               // 依語言重建選單（英文無 A1）
+  try { localStorage.setItem("ep-cat-v0", category); } catch(e) {}
+  singleIdx = 0;
   stopAll();
   loadVoices();
   recomputePool();
@@ -1294,10 +1522,9 @@ self.addEventListener("fetch",e=>{e.respondWith(caches.match(e.request).then(r=>
 }
 
 // ── Init ──
-document.getElementById("csel").value = category;
 document.getElementById("mode-grid").classList.toggle("active", mode === "grid");
 document.getElementById("mode-single").classList.toggle("active", mode === "single");
-setLang(lang);
+setLang(lang);   // setLang 內會 buildCatMenu
 </script>
 </body>
 </html>
