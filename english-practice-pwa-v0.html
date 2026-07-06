@@ -277,6 +277,7 @@ body {
 /* 詞群：字可能是長配對（der Arzt / die Ärztin），再縮小一點避免溢出 */
 #single-view.grpmode .single-word { font-size: clamp(20px, 5vw, 30px); }
 .single-word.hi { color: var(--accent); }
+.single-word .art, .g-word .art { font-size: 0.5em; color: var(--muted); font-weight: 400; vertical-align: baseline; }
 .single-emoji {
   font-size: 56px;
   text-align: center;
@@ -1882,7 +1883,9 @@ function isThm() { return category.indexOf("thm:") === 0; }
 function isSub() { return isGrp() || isThm(); }
 function isCompact() { return isA1() || isSub(); }
 function txt(item) { return lang === "de" ? item.de : item.en; }
-function wordHtml(item) { return txt(item).replace(/\s*\/\s*/g, "<br>"); }   // 陰陽配對換行
+function wordHtml(item) {                                                      // 冠詞縮小、陰陽配對換行
+  return txt(item).split(/\s*\/\s*/).map(s => s.replace(/^(der|die|das)\s+/i, '<span class="art">$1</span> ')).join("<br>");
+}
 function sayText(item) {                                                       // TTS：去冠詞、讀兩形
   return txt(item).split(/\s*\/\s*/).map(s => s.replace(/^(der|die|das)\s+/i, "")).join(", ");
 }
