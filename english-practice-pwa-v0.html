@@ -562,7 +562,7 @@ input[type=range] {
         <span class="badge" id="badge">字母</span>
         <span class="cnt" id="cnt">1 / 26</span>
       </div>
-      <div class="single-word" id="single-word" onclick="speakOne()">—</div>
+      <div class="single-word" id="single-word" onclick="speakWordOnly()">—</div>
       <div class="single-emoji" id="single-emoji"></div>
       <div class="trans" id="trans"></div>
       <div class="single-ctx" id="single-ctx"></div>
@@ -2126,6 +2126,13 @@ function stopAll() {
 }
 
 // ── Single mode nav ──
+function speakWordOnly() {              // 點主字：只唸單字
+  if (!pool.length) return;
+  stopAll();
+  const wordEl = document.getElementById("single-word");
+  wordEl.classList.add("hi");
+  utter(sayText(pool[singleIdx]), () => wordEl.classList.remove("hi"));
+}
 function speakOne() {
   if (!pool.length) return;
   const item = pool[singleIdx];
