@@ -1049,10 +1049,10 @@ function buildCatMenu() {
     });
     s.appendChild(og);
   }
-  if (lang === "de") {
-    grp("── A1 檢定 ──", MENU_A1);        // 德文模式才有 A1
-    grp("── A1 詞群 ──", menuGroups());   // 詞群子選單
-    grp("── A1 主題 ──", menuThemen());   // 主題領域子選單
+  if (lang === "de") {                    // 依 PDF 順序：主題 → 詞群 → 單字 → 文法
+    grp("── A1 主題 ──", menuThemen());   // ① Themen
+    grp("── A1 詞群 ──", menuGroups());   // ② Wortgruppen
+    grp("── A1 檢定 ──", MENU_A1);        // ③ 字母序單字 + ④ 文法
   }
   grp("── 基礎 ──", MENU_BASE);
   grp("── 名詞 ──", MENU_NOUN);
