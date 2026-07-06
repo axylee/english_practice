@@ -1679,6 +1679,8 @@ function isA1() { return category === "a1" || category === "gram"; }
 function isGrp() { return category.indexOf("grp:") === 0; }
 function isCompact() { return isA1() || isGrp(); }
 function txt(item) { return lang === "de" ? item.de : item.en; }
+function wordHtml(item) { return txt(item).replace(/\s*\/\s*/g, "<br>"); }   // 陰陽配對換行
+function sayText(item) { return txt(item).replace(/\s*\/\s*/g, ", "); }       // TTS 讀兩形
 function emojiFor2(item) { return item.emoji || emojiFor(item); }
 // 例句純文字（給 TTS / 逐字用）：a1/gram 用 item.ex；兒童動詞用 ctx
 function exText(item) {
@@ -1783,7 +1785,7 @@ function renderGrid() {
     card.dataset.idx = i;
     const w = document.createElement("div");
     w.className = "g-word";
-    w.textContent = txt(item);
+    w.innerHTML = wordHtml(item);
     card.appendChild(w);
     const e = emojiFor2(item);
     if (e) {
@@ -1829,7 +1831,7 @@ function renderSingle() {
   const cat = category;
   document.getElementById("badge").textContent = item.g ? item.g : ((CAT_EMOJI[cat] || "") + " " + (CAT_LABEL[cat] || ""));
   document.getElementById("cnt").textContent = (singleIdx + 1) + " / " + pool.length;
-  document.getElementById("single-word").textContent = txt(item);
+  document.getElementById("single-word").innerHTML = wordHtml(item);
   document.getElementById("single-emoji").textContent = emojiFor2(item);
   // 例句（a1/gram 用可點字；兒童動詞用高亮變位）
   const ctxEl = document.getElementById("single-ctx");
@@ -1872,7 +1874,7 @@ function playItem(item, el) {
   clearHi();
   if (el) el.classList.add("hi");
   else if (mode === "single") document.getElementById("single-word").classList.add("hi");
-  utter(txt(item), () => {
+  utter(sayText(item), () => {
     if (el) setTimeout(() => el.classList.remove("hi"), 150);
     else document.getElementById("single-word").classList.remove("hi");
   });
@@ -1894,7 +1896,7 @@ function speakAll() {
         card.scrollIntoView({behavior:"smooth", block:"nearest"});
       }
     }
-    utter(txt(item), () => { i++; setTimeout(step, 800); });
+    utter(sayText(item), () => { i++; setTimeout(step, 800); });
   }
   step();
 }
@@ -1922,7 +1924,7 @@ function speakOne() {
   stopAll();
   const wordEl = document.getElementById("single-word");
   wordEl.classList.add("hi");
-  utter(txt(item), () => {
+  utter(sayText(item), () => {
     wordEl.classList.remove("hi");
     if (sentence) {
       const ctxEl = document.getElementById("single-ctx");
