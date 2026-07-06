@@ -273,7 +273,9 @@ body {
   cursor: pointer;
 }
 /* A1 / 文法模式：主字縮小，讓例句與主字差距不要太大 */
-#single-view.compact .single-word { font-size: clamp(26px, 6vw, 36px); height: 66px; }
+#single-view.compact .single-word { font-size: clamp(26px, 6vw, 36px); height: auto; min-height: 66px; padding: 4px 6px; }
+/* 詞群：字可能是長配對（der Arzt / die Ärztin），再縮小一點避免溢出 */
+#single-view.grpmode .single-word { font-size: clamp(20px, 5vw, 30px); }
 .single-word.hi { color: var(--accent); }
 .single-emoji {
   font-size: 56px;
@@ -1674,6 +1676,8 @@ let showT = false;
 let allPlaying = false;
 
 function isA1() { return category === "a1" || category === "gram"; }
+function isGrp() { return category.indexOf("grp:") === 0; }
+function isCompact() { return isA1() || isGrp(); }
 function txt(item) { return lang === "de" ? item.de : item.en; }
 function emojiFor2(item) { return item.emoji || emojiFor(item); }
 // 例句純文字（給 TTS / 逐字用）：a1/gram 用 item.ex；兒童動詞用 ctx
@@ -1748,7 +1752,8 @@ function render() {
   document.getElementById("single-view").style.display = mode === "single" ? "" : "none";
   document.getElementById("grid-controls").style.display = mode === "grid" ? "" : "none";
   document.getElementById("single-controls").style.display = mode === "single" ? "" : "none";
-  document.getElementById("single-view").classList.toggle("compact", isA1());
+  document.getElementById("single-view").classList.toggle("compact", isCompact());
+  document.getElementById("single-view").classList.toggle("grpmode", isGrp());
   // header always reflects current category
   const isGrp = category.indexOf("grp:") === 0;
   document.querySelector(".cat-header .cat-emoji").textContent = isGrp ? "" : (CAT_EMOJI[category] || "");
