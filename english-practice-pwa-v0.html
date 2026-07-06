@@ -183,7 +183,7 @@ body {
 .grid.cat-clothing, .grid.cat-room, .grid.cat-school_items,
 .grid.cat-weather, .grid.cat-time, .grid.cat-place,
 .grid.cat-season, .grid.cat-day, .grid.cat-month,
-.grid.cat-a1, .grid.cat-gram {
+.grid.cat-a1, .grid.cat-gram, .grid.cat-grp {
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
 }
 .grid.cat-gram { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
@@ -993,11 +993,12 @@ const CAT_EMOJI = {
   clothing:"👕", room:"🏠", school_items:"📚",
   weather:"☀️", time:"⏰", place:"📍", season:"🌸",
   day:"📅", month:"📆",
-  a1:"📖", gram:"📝"
+  a1:"📖", gram:"📝", grp:"📋"
 };
 
 // ── A1 檢定專屬類別標籤 ──
 CAT_LABEL.a1 = "A1 單字";
+CAT_LABEL.grp = "A1 詞群";
 CAT_LABEL.gram = "A1 文法";
 
 // ── 類別下拉選單結構（依語言動態產生）──
@@ -1009,7 +1010,7 @@ const MENU_NOUN = [
   ["transport","🚌 交通"],["place","📍 地點"],["time","⏰ 時間"],["season","🌸 季節"],
   ["day","📅 星期"],["month","📆 月份"]
 ];
-const MENU_A1 = [["a1","📖 A1 單字"],["gram","📝 A1 文法"]];
+const MENU_A1 = [["a1","📖 A1 單字"],["grp","📋 A1 詞群"],["gram","📝 A1 文法"]];
 
 function buildCatMenu() {
   const s = document.getElementById("csel");
@@ -1579,6 +1580,77 @@ const GRAMMAR = [
   {c:"gram", de:"Wortbildung: un-/-los", zh:"un-（不）、-los（無）", ex:"unglücklich, arbeitslos", exZh:"不快樂的、失業的。"},
 ];
 
+// ── A1 詞群（Wortgruppen，字母表未收的封閉清單，依主題排序；無例句）──
+const A1_GROUPS = [
+  // 職業 Berufe
+  {c:"grp", de:"der Arzt / die Ärztin", zh:"醫生", emoji:"🧑‍⚕️"},
+  {c:"grp", de:"der Lehrer / die Lehrerin", zh:"老師", emoji:"🧑‍🏫"},
+  {c:"grp", de:"der Ingenieur / die Ingenieurin", zh:"工程師", emoji:"👷"},
+  {c:"grp", de:"der Architekt / die Architektin", zh:"建築師", emoji:"📐"},
+  {c:"grp", de:"der Techniker / die Technikerin", zh:"技術員", emoji:"🔧"},
+  {c:"grp", de:"der Kaufmann / die Kauffrau", zh:"商人、業務員", emoji:"💼"},
+  {c:"grp", de:"der Künstler / die Künstlerin", zh:"藝術家", emoji:"🎨"},
+  {c:"grp", de:"der Schauspieler / die Schauspielerin", zh:"演員", emoji:"🎭"},
+  {c:"grp", de:"der Sekretär / die Sekretärin", zh:"秘書", emoji:"🗂️"},
+  {c:"grp", de:"der Angestellte / die Angestellte", zh:"職員", emoji:"👔"},
+  {c:"grp", de:"der Hausmann / die Hausfrau", zh:"家庭主夫／主婦", emoji:"🏠"},
+  // 國家與國籍 Länder
+  {c:"grp", de:"Deutschland", zh:"德國（形容詞 deutsch）", emoji:"🇩🇪"},
+  {c:"grp", de:"Europa", zh:"歐洲（形容詞 europäisch）", emoji:"🇪🇺"},
+  {c:"grp", de:"Italien", zh:"義大利（形容詞 italienisch）", emoji:"🇮🇹"},
+  {c:"grp", de:"England", zh:"英格蘭（形容詞 englisch）", emoji:"🏴"},
+  // 方位 Himmelsrichtungen
+  {c:"grp", de:"der Norden", zh:"北方", emoji:"🧭"},
+  {c:"grp", de:"der Süden", zh:"南方", emoji:"🧭"},
+  {c:"grp", de:"der Westen", zh:"西方", emoji:"🧭"},
+  {c:"grp", de:"der Osten", zh:"東方", emoji:"🧭"},
+  // 節日 Feiertage
+  {c:"grp", de:"Weihnachten", zh:"聖誕節", emoji:"🎄"},
+  {c:"grp", de:"Ostern", zh:"復活節", emoji:"🐰"},
+  {c:"grp", de:"Karneval", zh:"嘉年華、狂歡節", emoji:"🎉"},
+  // 學校與科目 Schulfächer
+  {c:"grp", de:"das Gymnasium", zh:"文理中學", emoji:"🏫"},
+  {c:"grp", de:"die Grundschule", zh:"小學", emoji:"🏫"},
+  {c:"grp", de:"die Mathematik", zh:"數學", emoji:"➗"},
+  {c:"grp", de:"die Physik", zh:"物理", emoji:"🔬"},
+  {c:"grp", de:"die Chemie", zh:"化學", emoji:"🧪"},
+  {c:"grp", de:"die Geografie", zh:"地理", emoji:"🌍"},
+  {c:"grp", de:"die Geschichte", zh:"歷史", emoji:"📜"},
+  {c:"grp", de:"die Kunst", zh:"美術", emoji:"🎨"},
+  {c:"grp", de:"die Sozialkunde", zh:"社會科", emoji:"🏛️"},
+  // 度量衡 Maße und Gewichte
+  {c:"grp", de:"der Meter", zh:"公尺", emoji:"📏"},
+  {c:"grp", de:"der Kilometer", zh:"公里", emoji:"📏"},
+  {c:"grp", de:"der Liter", zh:"公升", emoji:"🧴"},
+  {c:"grp", de:"das Gramm", zh:"公克", emoji:"⚖️"},
+  {c:"grp", de:"das Kilogramm", zh:"公斤", emoji:"⚖️"},
+  // 貨幣 Währungen
+  {c:"grp", de:"der Euro", zh:"歐元", emoji:"💶"},
+  {c:"grp", de:"der Cent", zh:"分（歐元輔幣）", emoji:"🪙"},
+  // 外來語 Anglizismen
+  {c:"grp", de:"der Laptop", zh:"筆記型電腦", emoji:"💻"},
+  {c:"grp", de:"das Smartphone", zh:"智慧型手機", emoji:"📱"},
+  {c:"grp", de:"die Homepage", zh:"網站首頁", emoji:"🌐"},
+  {c:"grp", de:"der Blog", zh:"部落格", emoji:"📝"},
+  {c:"grp", de:"die Mailbox", zh:"語音信箱、信箱", emoji:"📬"},
+  {c:"grp", de:"der Chatroom", zh:"聊天室", emoji:"💬"},
+  {c:"grp", de:"das Poster", zh:"海報", emoji:"🖼️"},
+  {c:"grp", de:"surfen", zh:"上網、衝浪", emoji:"🏄"},
+  {c:"grp", de:"googeln", zh:"用 Google 搜尋", emoji:"🔍"},
+  {c:"grp", de:"online", zh:"線上的", emoji:"🌐"},
+  {c:"grp", de:"cool", zh:"酷的", emoji:"😎"},
+  // 數字進階 Zahlen (>20)
+  {c:"grp", de:"dreißig", zh:"30", emoji:"🔢"},
+  {c:"grp", de:"vierzig", zh:"40", emoji:"🔢"},
+  {c:"grp", de:"fünfzig", zh:"50", emoji:"🔢"},
+  {c:"grp", de:"sechzig", zh:"60", emoji:"🔢"},
+  {c:"grp", de:"siebzig", zh:"70", emoji:"🔢"},
+  {c:"grp", de:"achtzig", zh:"80", emoji:"🔢"},
+  {c:"grp", de:"neunzig", zh:"90", emoji:"🔢"},
+  {c:"grp", de:"hundert", zh:"100", emoji:"💯"},
+  {c:"grp", de:"tausend", zh:"1000", emoji:"🔢"},
+];
+
 // ── State ──
 let lang = localStorage.getItem("ep-lang-v0") === "de" ? "de" : "en";
 let mode = localStorage.getItem("ep-mode-v0") === "single" ? "single" : "grid";
@@ -1601,6 +1673,7 @@ function exZh(item) { return item.exZh || ""; }
 function hasZh(item) { return item.c !== "letter"; }
 function recomputePool() {
   if (category === "a1") pool = A1_WORDS;
+  else if (category === "grp") pool = A1_GROUPS;
   else if (category === "gram") pool = GRAMMAR;
   else pool = ITEMS.filter(i => i.c === category && !(i.de_only && lang === "en"));
   if (singleIdx >= pool.length) singleIdx = 0;
