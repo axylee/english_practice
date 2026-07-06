@@ -1031,6 +1031,11 @@ function menuGroups() {
   A1_GROUPS.forEach(it => { if (!seen.includes(it.g)) seen.push(it.g); });
   return seen.map(g => ["grp:" + g, g]);
 }
+function menuThemen() {
+  const seen = [];
+  THEMEN.forEach(it => { if (!seen.includes(it.g)) seen.push(it.g); });
+  return seen.map(g => ["thm:" + g, g]);
+}
 
 function buildCatMenu() {
   const s = document.getElementById("csel");
@@ -1046,7 +1051,8 @@ function buildCatMenu() {
   }
   if (lang === "de") {
     grp("── A1 檢定 ──", MENU_A1);        // 德文模式才有 A1
-    grp("── A1 詞群 ──", menuGroups());   // 詞群子選單（9 主題）
+    grp("── A1 詞群 ──", menuGroups());   // 詞群子選單
+    grp("── A1 主題 ──", menuThemen());   // 主題領域子選單
   }
   grp("── 基礎 ──", MENU_BASE);
   grp("── 名詞 ──", MENU_NOUN);
@@ -1803,6 +1809,64 @@ const A1_GROUPS = [
   {c:"grp", g:"⏳ 時間單位", de:"das Jahr", zh:"年", emoji:"📅"},
 ];
 
+// ── A1 主題領域（Themen）：11 個生活主題，每項可點擊發音 ──
+const THEMEN = [
+  {c:"thm", g:"👤 個人", de:"der Name", zh:"名字", emoji:"📛"},
+  {c:"thm", g:"👤 個人", de:"die Adresse", zh:"地址", emoji:"📮"},
+  {c:"thm", g:"👤 個人", de:"das Telefon", zh:"電話", emoji:"📞"},
+  {c:"thm", g:"👤 個人", de:"der Geburtstag", zh:"生日", emoji:"🎂"},
+  {c:"thm", g:"👤 個人", de:"das Alter", zh:"年齡", emoji:"🔢"},
+  {c:"thm", g:"👤 個人", de:"das Geschlecht", zh:"性別", emoji:"⚧️"},
+  {c:"thm", g:"👤 個人", de:"die Familie", zh:"家庭", emoji:"👨‍👩‍👧"},
+  {c:"thm", g:"👤 個人", de:"die Herkunft", zh:"出身、來歷", emoji:"🌍"},
+  {c:"thm", g:"👤 個人", de:"die Schule", zh:"學校", emoji:"🏫"},
+  {c:"thm", g:"👤 個人", de:"das Aussehen", zh:"外表", emoji:"👀"},
+  {c:"thm", g:"👤 個人", de:"die Gewohnheit", zh:"習慣", emoji:"🔁"},
+  {c:"thm", g:"💗 人際關係", de:"die Freundschaft", zh:"友誼", emoji:"🤝"},
+  {c:"thm", g:"💗 人際關係", de:"in der Schule", zh:"在學校", emoji:"🏫"},
+  {c:"thm", g:"💗 人際關係", de:"in der Klasse", zh:"在班上", emoji:"👨‍🏫"},
+  {c:"thm", g:"💗 人際關係", de:"das Lieblingstier", zh:"最愛的動物", emoji:"🐾"},
+  {c:"thm", g:"🧑‍⚕️ 身體與健康", de:"die Körperteile", zh:"身體部位", emoji:"🦵"},
+  {c:"thm", g:"🧑‍⚕️ 身體與健康", de:"die Hygiene", zh:"衛生", emoji:"🧼"},
+  {c:"thm", g:"🧑‍⚕️ 身體與健康", de:"das Befinden", zh:"身體狀況", emoji:"🌡️"},
+  {c:"thm", g:"🧑‍⚕️ 身體與健康", de:"die Gesundheit", zh:"健康", emoji:"💪"},
+  {c:"thm", g:"🧑‍⚕️ 身體與健康", de:"die Krankheit", zh:"疾病", emoji:"🤒"},
+  {c:"thm", g:"🏠 居住", de:"das Zimmer", zh:"房間", emoji:"🚪"},
+  {c:"thm", g:"🏠 居住", de:"der Garten", zh:"花園", emoji:"🌳"},
+  {c:"thm", g:"🌳 環境", de:"die Gegend", zh:"地區", emoji:"🗺️"},
+  {c:"thm", g:"🌳 環境", de:"die Stadt", zh:"城市", emoji:"🏙️"},
+  {c:"thm", g:"🌳 環境", de:"das Land", zh:"鄉下、國家", emoji:"🌄"},
+  {c:"thm", g:"🌳 環境", de:"das Haustier", zh:"寵物", emoji:"🐶"},
+  {c:"thm", g:"🍽️ 飲食", de:"die Lebensmittel", zh:"食品", emoji:"🛒"},
+  {c:"thm", g:"🍽️ 飲食", de:"die Mahlzeit", zh:"一餐", emoji:"🍽️"},
+  {c:"thm", g:"🍽️ 飲食", de:"das Lokal", zh:"餐館、小館", emoji:"🍴"},
+  {c:"thm", g:"📧 通訊", de:"die E-Mail", zh:"電子郵件", emoji:"📧"},
+  {c:"thm", g:"📧 通訊", de:"das Internet", zh:"網路", emoji:"🌐"},
+  {c:"thm", g:"📧 通訊", de:"das Telefon", zh:"電話", emoji:"📞"},
+  {c:"thm", g:"📧 通訊", de:"die Postkarte", zh:"明信片", emoji:"📯"},
+  {c:"thm", g:"📧 通訊", de:"der Brief", zh:"信", emoji:"✉️"},
+  {c:"thm", g:"✈️ 旅行交通", de:"das Verkehrsmittel", zh:"交通工具", emoji:"🚌"},
+  {c:"thm", g:"✈️ 旅行交通", de:"das Ferienziel", zh:"度假地點", emoji:"🏖️"},
+  {c:"thm", g:"🛒 購物", de:"das Geschäft", zh:"商店", emoji:"🏪"},
+  {c:"thm", g:"🛒 購物", de:"der Preis", zh:"價格", emoji:"💰"},
+  {c:"thm", g:"🛒 購物", de:"die Schulsachen", zh:"學習用品", emoji:"🎒"},
+  {c:"thm", g:"🛒 購物", de:"die Unterhaltungsmedien", zh:"娛樂媒體", emoji:"📺"},
+  {c:"thm", g:"🛒 購物", de:"das Spiel", zh:"遊戲", emoji:"🎲"},
+  {c:"thm", g:"🎓 學習", de:"der Unterricht", zh:"課程", emoji:"📚"},
+  {c:"thm", g:"🎓 學習", de:"Sprachen lernen", zh:"學語言", emoji:"🗣️"},
+  {c:"thm", g:"🎓 學習", de:"die Prüfung", zh:"考試", emoji:"📝"},
+  {c:"thm", g:"🎉 休閒娛樂", de:"das Hobby", zh:"嗜好", emoji:"🎯"},
+  {c:"thm", g:"🎉 休閒娛樂", de:"das Kino", zh:"電影院", emoji:"🎦"},
+  {c:"thm", g:"🎉 休閒娛樂", de:"das Konzert", zh:"音樂會", emoji:"🎤"},
+  {c:"thm", g:"🎉 休閒娛樂", de:"das Fernsehen", zh:"電視", emoji:"📺"},
+  {c:"thm", g:"🎉 休閒娛樂", de:"das Radio", zh:"廣播", emoji:"📻"},
+  {c:"thm", g:"🎉 休閒娛樂", de:"das Lesen", zh:"閱讀", emoji:"📖"},
+  {c:"thm", g:"🎉 休閒娛樂", de:"der Sport", zh:"運動", emoji:"⚽"},
+  {c:"thm", g:"🎉 休閒娛樂", de:"die Disco", zh:"舞廳", emoji:"🕺"},
+  {c:"thm", g:"🎉 休閒娛樂", de:"das Fest", zh:"慶典、派對", emoji:"🎊"},
+  {c:"thm", g:"🎉 休閒娛樂", de:"die Ferien", zh:"假期", emoji:"🏝️"},
+];
+
 // ── State ──
 let lang = localStorage.getItem("ep-lang-v0") === "de" ? "de" : "en";
 let mode = localStorage.getItem("ep-mode-v0") === "single" ? "single" : "grid";
@@ -1814,7 +1878,9 @@ let allPlaying = false;
 
 function isA1() { return category === "a1" || category === "gram"; }
 function isGrp() { return category.indexOf("grp:") === 0; }
-function isCompact() { return isA1() || isGrp(); }
+function isThm() { return category.indexOf("thm:") === 0; }
+function isSub() { return isGrp() || isThm(); }
+function isCompact() { return isA1() || isSub(); }
 function txt(item) { return lang === "de" ? item.de : item.en; }
 function wordHtml(item) { return txt(item).replace(/\s*\/\s*/g, "<br>"); }   // 陰陽配對換行
 function sayText(item) { return txt(item).replace(/\s*\/\s*/g, ", "); }       // TTS 讀兩形
@@ -1830,6 +1896,7 @@ function hasZh(item) { return item.c !== "letter"; }
 function recomputePool() {
   if (category === "a1") pool = A1_WORDS;
   else if (category.indexOf("grp:") === 0) { const g = category.slice(4); pool = A1_GROUPS.filter(x => x.g === g); }
+  else if (category.indexOf("thm:") === 0) { const g = category.slice(4); pool = THEMEN.filter(x => x.g === g); }
   else if (category === "gram") pool = GRAMMAR;
   else pool = ITEMS.filter(i => i.c === category && !(i.de_only && lang === "en"));
   if (singleIdx >= pool.length) singleIdx = 0;
@@ -1892,11 +1959,11 @@ function render() {
   document.getElementById("grid-controls").style.display = mode === "grid" ? "" : "none";
   document.getElementById("single-controls").style.display = mode === "single" ? "" : "none";
   document.getElementById("single-view").classList.toggle("compact", isCompact());
-  document.getElementById("single-view").classList.toggle("grpmode", isGrp());
+  document.getElementById("single-view").classList.toggle("grpmode", isSub());
   // header always reflects current category
-  const isGrp = category.indexOf("grp:") === 0;
-  document.querySelector(".cat-header .cat-emoji").textContent = isGrp ? "" : (CAT_EMOJI[category] || "");
-  document.getElementById("cat-name").textContent = isGrp ? category.slice(4) : CAT_LABEL[category];
+  const sub = isSub();
+  document.querySelector(".cat-header .cat-emoji").textContent = sub ? "" : (CAT_EMOJI[category] || "");
+  document.getElementById("cat-name").textContent = sub ? category.slice(4) : CAT_LABEL[category];
   document.getElementById("cat-count").textContent = "· " + pool.length + " 項";
   if (mode === "grid") renderGrid();
   else renderSingle();
@@ -1904,7 +1971,7 @@ function render() {
 
 function renderGrid() {
   const c = document.getElementById("grid-view");
-  c.className = "grid cat-" + (category.indexOf("grp:") === 0 ? "grp" : category);
+  c.className = "grid cat-" + (isSub() ? "grp" : category);
   c.innerHTML = "";
   const multiTheme = new Set(pool.map(x => x.g).filter(Boolean)).size > 1;
   let prevG = null;
