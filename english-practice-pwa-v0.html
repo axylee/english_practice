@@ -1022,7 +1022,13 @@ const MENU_NOUN = [
   ["transport","🚌 交通"],["place","📍 地點"],["time","⏰ 時間"],["season","🌸 季節"],
   ["day","📅 星期"],["month","📆 月份"]
 ];
-const MENU_A1 = [["a1","📖 A1 單字"],["grp","📋 A1 詞群"],["gram","📝 A1 文法"]];
+const MENU_A1 = [["a1","📖 A1 單字"],["gram","📝 A1 文法"]];
+// A1 詞群子選單：依 A1_GROUPS 的主題（g）自動產生，每主題一項
+function menuGroups() {
+  const seen = [];
+  A1_GROUPS.forEach(it => { if (!seen.includes(it.g)) seen.push(it.g); });
+  return seen.map(g => ["grp:" + g, g]);
+}
 
 function buildCatMenu() {
   const s = document.getElementById("csel");
@@ -1036,7 +1042,10 @@ function buildCatMenu() {
     });
     s.appendChild(og);
   }
-  if (lang === "de") grp("── A1 檢定 ──", MENU_A1);   // 德文模式才有 A1
+  if (lang === "de") {
+    grp("── A1 檢定 ──", MENU_A1);        // 德文模式才有 A1
+    grp("── A1 詞群 ──", menuGroups());   // 詞群子選單（9 主題）
+  }
   grp("── 基礎 ──", MENU_BASE);
   grp("── 名詞 ──", MENU_NOUN);
   // 若目前類別在此語言不存在（如英文選了 a1），退回預設
@@ -1677,7 +1686,7 @@ function exZh(item) { return item.exZh || ""; }
 function hasZh(item) { return item.c !== "letter"; }
 function recomputePool() {
   if (category === "a1") pool = A1_WORDS;
-  else if (category === "grp") pool = A1_GROUPS;
+  else if (category.indexOf("grp:") === 0) { const g = category.slice(4); pool = A1_GROUPS.filter(x => x.g === g); }
   else if (category === "gram") pool = GRAMMAR;
   else pool = ITEMS.filter(i => i.c === category && !(i.de_only && lang === "en"));
   if (singleIdx >= pool.length) singleIdx = 0;
@@ -1741,8 +1750,9 @@ function render() {
   document.getElementById("single-controls").style.display = mode === "single" ? "" : "none";
   document.getElementById("single-view").classList.toggle("compact", isA1());
   // header always reflects current category
-  document.querySelector(".cat-header .cat-emoji").textContent = CAT_EMOJI[category] || "";
-  document.getElementById("cat-name").textContent = CAT_LABEL[category];
+  const isGrp = category.indexOf("grp:") === 0;
+  document.querySelector(".cat-header .cat-emoji").textContent = isGrp ? "" : (CAT_EMOJI[category] || "");
+  document.getElementById("cat-name").textContent = isGrp ? category.slice(4) : CAT_LABEL[category];
   document.getElementById("cat-count").textContent = "· " + pool.length + " 項";
   if (mode === "grid") renderGrid();
   else renderSingle();
@@ -1750,12 +1760,13 @@ function render() {
 
 function renderGrid() {
   const c = document.getElementById("grid-view");
-  c.className = "grid cat-" + category;
+  c.className = "grid cat-" + (category.indexOf("grp:") === 0 ? "grp" : category);
   c.innerHTML = "";
+  const multiTheme = new Set(pool.map(x => x.g).filter(Boolean)).size > 1;
   let prevG = null;
   pool.forEach((item, i) => {
-    // 詞群模式：主題改變時插入整排分區標題
-    if (item.g && item.g !== prevG) {
+    // 若一次顯示多個主題才插入分區標題（單一主題由上方類別標題呈現）
+    if (multiTheme && item.g && item.g !== prevG) {
       const hd = document.createElement("div");
       hd.className = "grid-head";
       hd.textContent = item.g;
