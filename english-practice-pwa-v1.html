@@ -408,6 +408,7 @@ input[type=range] {
         <option value="food">食物飲食</option>
         <option value="travel">旅行地方</option>
         <option value="k2000">📗 國中小2000單字</option>
+        <option value="detime">🕐 德文時間 (A1)</option>
       </select>
     </div>
   </div>
@@ -2641,7 +2642,81 @@ const SENTENCES = [
   {en:"This cake is so yummy.",de:"This cake is so yummy.",zh:"這個蛋糕好好吃。",p_en:"重點字：yummy",p_de:"重點字：yummy",lv_en:"2000",lv_de:"2000",t:"k2000",ic:"star"},
   {en:"A zebra has black and white stripes.",de:"A zebra has black and white stripes.",zh:"斑馬有黑白相間的條紋。",p_en:"重點字：zebra",p_de:"重點字：zebra",lv_en:"2000",lv_de:"2000",t:"k2000",ic:"star"},
   {en:"Water freezes at zero degrees.",de:"Water freezes at zero degrees.",zh:"水在零度結冰。",p_en:"重點字：zero",p_de:"重點字：zero",lv_en:"2000",lv_de:"2000",t:"k2000",ic:"star"},
-  {en:"We saw many animals at the zoo.",de:"We saw many animals at the zoo.",zh:"我們在動物園看到很多動物。",p_en:"重點字：zoo",p_de:"重點字：zoo",lv_en:"2000",lv_de:"2000",t:"k2000",ic:"star"}
+  {en:"We saw many animals at the zoo.",de:"We saw many animals at the zoo.",zh:"我們在動物園看到很多動物。",p_en:"重點字：zoo",p_de:"重點字：zoo",lv_en:"2000",lv_de:"2000",t:"k2000",ic:"star"},
+  // ── 🕐 德文時間說法與例句（A1，德文＋中文，共 73 句）──
+  {en:"neun Uhr",de:"neun Uhr",zh:"9點整",p_en:"🕐 9:00",p_de:"🕐 9:00",lv_en:"A1",lv_de:"A1",t:"detime",ic:"clock"},
+  {en:"fünf Uhr",de:"fünf Uhr",zh:"5點整",p_en:"🕐 5:00",p_de:"🕐 5:00",lv_en:"A1",lv_de:"A1",t:"detime",ic:"clock"},
+  {en:"sechs Uhr",de:"sechs Uhr",zh:"6點整",p_en:"🕐 6:00",p_de:"🕐 6:00",lv_en:"A1",lv_de:"A1",t:"detime",ic:"clock"},
+  {en:"acht Uhr",de:"acht Uhr",zh:"8點整",p_en:"🕐 8:00",p_de:"🕐 8:00",lv_en:"A1",lv_de:"A1",t:"detime",ic:"clock"},
+  {en:"zehn Uhr",de:"zehn Uhr",zh:"10點整",p_en:"🕐 10:00",p_de:"🕐 10:00",lv_en:"A1",lv_de:"A1",t:"detime",ic:"clock"},
+  {en:"dreizehn Uhr",de:"dreizehn Uhr",zh:"13點（下午1點）",p_en:"🕐 13:00",p_de:"🕐 13:00",lv_en:"A1",lv_de:"A1",t:"detime",ic:"clock"},
+  {en:"zwanzig Uhr",de:"zwanzig Uhr",zh:"20點（晚上8點）",p_en:"🕐 20:00",p_de:"🕐 20:00",lv_en:"A1",lv_de:"A1",t:"detime",ic:"clock"},
+  {en:"zweiundzwanzig Uhr",de:"zweiundzwanzig Uhr",zh:"22點（晚上10點）",p_en:"🕐 22:00",p_de:"🕐 22:00",lv_en:"A1",lv_de:"A1",t:"detime",ic:"clock"},
+  {en:"drei nach neun",de:"drei nach neun",zh:"9點03分",p_en:"🕐 9:03 · nach",p_de:"🕐 9:03 · nach",lv_en:"A1",lv_de:"A1",t:"detime",ic:"clock"},
+  {en:"fünf nach neun",de:"fünf nach neun",zh:"9點05分",p_en:"🕐 9:05 · nach",p_de:"🕐 9:05 · nach",lv_en:"A1",lv_de:"A1",t:"detime",ic:"clock"},
+  {en:"sieben nach neun",de:"sieben nach neun",zh:"9點07分",p_en:"🕐 9:07 · nach",p_de:"🕐 9:07 · nach",lv_en:"A1",lv_de:"A1",t:"detime",ic:"clock"},
+  {en:"zehn nach neun",de:"zehn nach neun",zh:"9點10分",p_en:"🕐 9:10 · nach",p_de:"🕐 9:10 · nach",lv_en:"A1",lv_de:"A1",t:"detime",ic:"clock"},
+  {en:"elf nach neun",de:"elf nach neun",zh:"9點11分",p_en:"🕐 9:11 · nach",p_de:"🕐 9:11 · nach",lv_en:"A1",lv_de:"A1",t:"detime",ic:"clock"},
+  {en:"zwölf nach neun",de:"zwölf nach neun",zh:"9點12分",p_en:"🕐 9:12 · nach",p_de:"🕐 9:12 · nach",lv_en:"A1",lv_de:"A1",t:"detime",ic:"clock"},
+  {en:"dreizehn nach neun",de:"dreizehn nach neun",zh:"9點13分",p_en:"🕐 9:13 · nach",p_de:"🕐 9:13 · nach",lv_en:"A1",lv_de:"A1",t:"detime",ic:"clock"},
+  {en:"vierzehn nach neun",de:"vierzehn nach neun",zh:"9點14分",p_en:"🕐 9:14 · nach",p_de:"🕐 9:14 · nach",lv_en:"A1",lv_de:"A1",t:"detime",ic:"clock"},
+  {en:"dreizehn nach fünf",de:"dreizehn nach fünf",zh:"5點13分",p_en:"🕐 5:13 · nach",p_de:"🕐 5:13 · nach",lv_en:"A1",lv_de:"A1",t:"detime",ic:"clock"},
+  {en:"sechs nach sieben",de:"sechs nach sieben",zh:"7點06分",p_en:"🕐 7:06 · nach",p_de:"🕐 7:06 · nach",lv_en:"A1",lv_de:"A1",t:"detime",ic:"clock"},
+  {en:"Viertel nach neun",de:"Viertel nach neun",zh:"9點15分（過一刻）",p_en:"🕐 9:15 · Viertel",p_de:"🕐 9:15 · Viertel",lv_en:"A1",lv_de:"A1",t:"detime",ic:"clock"},
+  {en:"Viertel nach acht",de:"Viertel nach acht",zh:"8點15分（過一刻）",p_en:"🕐 8:15 · Viertel",p_de:"🕐 8:15 · Viertel",lv_en:"A1",lv_de:"A1",t:"detime",ic:"clock"},
+  {en:"Viertel nach vier",de:"Viertel nach vier",zh:"16點15分（下午4:15）",p_en:"🕐 16:15 · Viertel",p_de:"🕐 16:15 · Viertel",lv_en:"A1",lv_de:"A1",t:"detime",ic:"clock"},
+  {en:"Viertel nach fünf",de:"Viertel nach fünf",zh:"17點15分（下午5:15）",p_en:"🕐 17:15 · Viertel",p_de:"🕐 17:15 · Viertel",lv_en:"A1",lv_de:"A1",t:"detime",ic:"clock"},
+  {en:"halb neun",de:"halb neun",zh:"8點半（halb neun＝8:30 / 20:30）",p_en:"🕐 8:30 · halb",p_de:"🕐 8:30 · halb",lv_en:"A1",lv_de:"A1",t:"detime",ic:"clock"},
+  {en:"halb sechs",de:"halb sechs",zh:"5點半（halb sechs＝5:30 / 17:30）",p_en:"🕐 5:30 · halb",p_de:"🕐 5:30 · halb",lv_en:"A1",lv_de:"A1",t:"detime",ic:"clock"},
+  {en:"halb zehn",de:"halb zehn",zh:"9點半（halb zehn＝9:30 / 21:30）",p_en:"🕐 9:30 · halb",p_de:"🕐 9:30 · halb",lv_en:"A1",lv_de:"A1",t:"detime",ic:"clock"},
+  {en:"halb zwölf",de:"halb zwölf",zh:"11點半（halb zwölf＝11:30）",p_en:"🕐 11:30 · halb",p_de:"🕐 11:30 · halb",lv_en:"A1",lv_de:"A1",t:"detime",ic:"clock"},
+  {en:"halb eins",de:"halb eins",zh:"12點半（halb eins＝12:30）",p_en:"🕐 12:30 · halb",p_de:"🕐 12:30 · halb",lv_en:"A1",lv_de:"A1",t:"detime",ic:"clock"},
+  {en:"eins vor halb neun",de:"eins vor halb neun",zh:"8點29分",p_en:"🕐 8:29 · vor halb",p_de:"🕐 8:29 · vor halb",lv_en:"A1",lv_de:"A1",t:"detime",ic:"clock"},
+  {en:"zwei vor halb neun",de:"zwei vor halb neun",zh:"8點28分",p_en:"🕐 8:28 · vor halb",p_de:"🕐 8:28 · vor halb",lv_en:"A1",lv_de:"A1",t:"detime",ic:"clock"},
+  {en:"drei vor halb neun",de:"drei vor halb neun",zh:"8點27分",p_en:"🕐 8:27 · vor halb",p_de:"🕐 8:27 · vor halb",lv_en:"A1",lv_de:"A1",t:"detime",ic:"clock"},
+  {en:"vier vor halb neun",de:"vier vor halb neun",zh:"8點26分",p_en:"🕐 8:26 · vor halb",p_de:"🕐 8:26 · vor halb",lv_en:"A1",lv_de:"A1",t:"detime",ic:"clock"},
+  {en:"fünf vor halb neun",de:"fünf vor halb neun",zh:"8點25分",p_en:"🕐 8:25 · vor halb",p_de:"🕐 8:25 · vor halb",lv_en:"A1",lv_de:"A1",t:"detime",ic:"clock"},
+  {en:"sechs vor halb neun",de:"sechs vor halb neun",zh:"8點24分",p_en:"🕐 8:24 · vor halb",p_de:"🕐 8:24 · vor halb",lv_en:"A1",lv_de:"A1",t:"detime",ic:"clock"},
+  {en:"neun vor halb neun",de:"neun vor halb neun",zh:"8點21分",p_en:"🕐 8:21 · vor halb",p_de:"🕐 8:21 · vor halb",lv_en:"A1",lv_de:"A1",t:"detime",ic:"clock"},
+  {en:"eins nach halb neun",de:"eins nach halb neun",zh:"8點31分",p_en:"🕐 8:31 · nach halb",p_de:"🕐 8:31 · nach halb",lv_en:"A1",lv_de:"A1",t:"detime",ic:"clock"},
+  {en:"zwei nach halb neun",de:"zwei nach halb neun",zh:"8點32分",p_en:"🕐 8:32 · nach halb",p_de:"🕐 8:32 · nach halb",lv_en:"A1",lv_de:"A1",t:"detime",ic:"clock"},
+  {en:"drei nach halb neun",de:"drei nach halb neun",zh:"8點33分",p_en:"🕐 8:33 · nach halb",p_de:"🕐 8:33 · nach halb",lv_en:"A1",lv_de:"A1",t:"detime",ic:"clock"},
+  {en:"fünf nach halb neun",de:"fünf nach halb neun",zh:"8點35分",p_en:"🕐 8:35 · nach halb",p_de:"🕐 8:35 · nach halb",lv_en:"A1",lv_de:"A1",t:"detime",ic:"clock"},
+  {en:"neun nach halb neun",de:"neun nach halb neun",zh:"8點39分",p_en:"🕐 8:39 · nach halb",p_de:"🕐 8:39 · nach halb",lv_en:"A1",lv_de:"A1",t:"detime",ic:"clock"},
+  {en:"zwanzig vor zehn",de:"zwanzig vor zehn",zh:"9點40分",p_en:"🕐 9:40 · vor",p_de:"🕐 9:40 · vor",lv_en:"A1",lv_de:"A1",t:"detime",ic:"clock"},
+  {en:"neunzehn vor zehn",de:"neunzehn vor zehn",zh:"9點41分",p_en:"🕐 9:41 · vor",p_de:"🕐 9:41 · vor",lv_en:"A1",lv_de:"A1",t:"detime",ic:"clock"},
+  {en:"achtzehn vor zehn",de:"achtzehn vor zehn",zh:"9點42分",p_en:"🕐 9:42 · vor",p_de:"🕐 9:42 · vor",lv_en:"A1",lv_de:"A1",t:"detime",ic:"clock"},
+  {en:"Viertel vor zehn",de:"Viertel vor zehn",zh:"9點45分（差一刻）",p_en:"🕐 9:45 · Viertel vor",p_de:"🕐 9:45 · Viertel vor",lv_en:"A1",lv_de:"A1",t:"detime",ic:"clock"},
+  {en:"zehn vor zehn",de:"zehn vor zehn",zh:"9點50分",p_en:"🕐 9:50 · vor",p_de:"🕐 9:50 · vor",lv_en:"A1",lv_de:"A1",t:"detime",ic:"clock"},
+  {en:"fünf vor zehn",de:"fünf vor zehn",zh:"9點55分",p_en:"🕐 9:55 · vor",p_de:"🕐 9:55 · vor",lv_en:"A1",lv_de:"A1",t:"detime",ic:"clock"},
+  {en:"vierzehn Uhr neunzehn",de:"vierzehn Uhr neunzehn",zh:"14點19分",p_en:"🕐 14:19 · 正式",p_de:"🕐 14:19 · 正式",lv_en:"A1",lv_de:"A1",t:"detime",ic:"clock"},
+  {en:"neunzehn nach zwei",de:"neunzehn nach zwei",zh:"2點19分（口語 12 小時制）",p_en:"🕐 14:19 · 口語",p_de:"🕐 14:19 · 口語",lv_en:"A1",lv_de:"A1",t:"detime",ic:"clock"},
+  {en:"dreizehn Uhr fünfzehn",de:"dreizehn Uhr fünfzehn",zh:"13點15分",p_en:"🕐 13:15 · 正式",p_de:"🕐 13:15 · 正式",lv_en:"A1",lv_de:"A1",t:"detime",ic:"clock"},
+  {en:"dreizehn Uhr fünfundzwanzig",de:"dreizehn Uhr fünfundzwanzig",zh:"13點25分",p_en:"🕐 13:25 · 正式",p_de:"🕐 13:25 · 正式",lv_en:"A1",lv_de:"A1",t:"detime",ic:"clock"},
+  {en:"dreizehn Uhr dreißig",de:"dreizehn Uhr dreißig",zh:"13點30分",p_en:"🕐 13:30 · 正式",p_de:"🕐 13:30 · 正式",lv_en:"A1",lv_de:"A1",t:"detime",ic:"clock"},
+  {en:"dreizehn Uhr vierzig",de:"dreizehn Uhr vierzig",zh:"13點40分",p_en:"🕐 13:40 · 正式",p_de:"🕐 13:40 · 正式",lv_en:"A1",lv_de:"A1",t:"detime",ic:"clock"},
+  {en:"dreizehn Uhr fünfzig",de:"dreizehn Uhr fünfzig",zh:"13點50分",p_en:"🕐 13:50 · 正式",p_de:"🕐 13:50 · 正式",lv_en:"A1",lv_de:"A1",t:"detime",ic:"clock"},
+  {en:"dreizehn Uhr fünfundfünfzig",de:"dreizehn Uhr fünfundfünfzig",zh:"13點55分",p_en:"🕐 13:55 · 正式",p_de:"🕐 13:55 · 正式",lv_en:"A1",lv_de:"A1",t:"detime",ic:"clock"},
+  {en:"vierzehn Uhr fünf",de:"vierzehn Uhr fünf",zh:"14點05分",p_en:"🕐 14:05 · 正式",p_de:"🕐 14:05 · 正式",lv_en:"A1",lv_de:"A1",t:"detime",ic:"clock"},
+  {en:"vierzehn Uhr zehn",de:"vierzehn Uhr zehn",zh:"14點10分",p_en:"🕐 14:10 · 正式",p_de:"🕐 14:10 · 正式",lv_en:"A1",lv_de:"A1",t:"detime",ic:"clock"},
+  {en:"vierzehn Uhr fünfzehn",de:"vierzehn Uhr fünfzehn",zh:"14點15分",p_en:"🕐 14:15 · 正式",p_de:"🕐 14:15 · 正式",lv_en:"A1",lv_de:"A1",t:"detime",ic:"clock"},
+  {en:"vierzehn Uhr dreißig",de:"vierzehn Uhr dreißig",zh:"14點30分",p_en:"🕐 14:30 · 正式",p_de:"🕐 14:30 · 正式",lv_en:"A1",lv_de:"A1",t:"detime",ic:"clock"},
+  {en:"zwanzig Uhr zweiundvierzig",de:"zwanzig Uhr zweiundvierzig",zh:"20點42分",p_en:"🕐 20:42 · 正式",p_de:"🕐 20:42 · 正式",lv_en:"A1",lv_de:"A1",t:"detime",ic:"clock"},
+  {en:"fünf Uhr fünfzehn",de:"fünf Uhr fünfzehn",zh:"5點15分",p_en:"🕐 5:15 · 正式",p_de:"🕐 5:15 · 正式",lv_en:"A1",lv_de:"A1",t:"detime",ic:"clock"},
+  {en:"sechs Uhr eins",de:"sechs Uhr eins",zh:"6點01分",p_en:"🕐 6:01 · 正式",p_de:"🕐 6:01 · 正式",lv_en:"A1",lv_de:"A1",t:"detime",ic:"clock"},
+  {en:"fünf Uhr dreißig",de:"fünf Uhr dreißig",zh:"5點30分",p_en:"🕐 5:30 · 正式",p_de:"🕐 5:30 · 正式",lv_en:"A1",lv_de:"A1",t:"detime",ic:"clock"},
+  {en:"siebzehn Uhr dreißig",de:"siebzehn Uhr dreißig",zh:"17點30分",p_en:"🕐 17:30 · 正式",p_de:"🕐 17:30 · 正式",lv_en:"A1",lv_de:"A1",t:"detime",ic:"clock"},
+  {en:"fahren",de:"fahren",zh:"（動詞）行駛、發車、開車",p_en:"🚆 Verb",p_de:"🚆 Verb",lv_en:"A1",lv_de:"A1",t:"detime",ic:"clock"},
+  {en:"Der Zug fährt um vierzehn Uhr neunzehn.",de:"Der Zug fährt um vierzehn Uhr neunzehn.",zh:"火車在 14:19 發車。",p_en:"um + 時間",p_de:"um + 時間",lv_en:"A1",lv_de:"A1",t:"detime",ic:"clock"},
+  {en:"Um vierzehn Uhr neunzehn fährt der Zug.",de:"Um vierzehn Uhr neunzehn fährt der Zug.",zh:"（時間放句首、動詞倒裝）14:19 火車發車。",p_en:"時間在前＋倒裝",p_de:"時間在前＋倒裝",lv_en:"A1",lv_de:"A1",t:"detime",ic:"clock"},
+  {en:"Das Konzert beginnt um zwanzig Uhr.",de:"Das Konzert beginnt um zwanzig Uhr.",zh:"音樂會在 20 點開始。",p_en:"um + 時間",p_de:"um + 時間",lv_en:"A1",lv_de:"A1",t:"detime",ic:"clock"},
+  {en:"Um zwanzig Uhr beginnt das Konzert.",de:"Um zwanzig Uhr beginnt das Konzert.",zh:"（倒裝）20 點音樂會開始。",p_en:"時間在前＋倒裝",p_de:"時間在前＋倒裝",lv_en:"A1",lv_de:"A1",t:"detime",ic:"clock"},
+  {en:"Der Radiowecker klingelt um sechs Uhr eins.",de:"Der Radiowecker klingelt um sechs Uhr eins.",zh:"收音機鬧鐘在 6:01 響。",p_en:"um + 時間",p_de:"um + 時間",lv_en:"A1",lv_de:"A1",t:"detime",ic:"clock"},
+  {en:"Um sechs Uhr eins klingelt der Radiowecker.",de:"Um sechs Uhr eins klingelt der Radiowecker.",zh:"（倒裝）6:01 收音機鬧鐘響。",p_en:"時間在前＋倒裝",p_de:"時間在前＋倒裝",lv_en:"A1",lv_de:"A1",t:"detime",ic:"clock"},
+  {en:"Das Flugzeug startet um dreizehn Uhr fünfzig.",de:"Das Flugzeug startet um dreizehn Uhr fünfzig.",zh:"飛機在 13:50 起飛。",p_en:"um + 時間",p_de:"um + 時間",lv_en:"A1",lv_de:"A1",t:"detime",ic:"clock"},
+  {en:"Um dreizehn Uhr fünfzig startet das Flugzeug.",de:"Um dreizehn Uhr fünfzig startet das Flugzeug.",zh:"（倒裝）13:50 飛機起飛。",p_en:"時間在前＋倒裝",p_de:"時間在前＋倒裝",lv_en:"A1",lv_de:"A1",t:"detime",ic:"clock"},
+  {en:"Die Parkzeit beginnt um fünf Uhr dreißig oder siebzehn Uhr dreißig.",de:"Die Parkzeit beginnt um fünf Uhr dreißig oder siebzehn Uhr dreißig.",zh:"停車時間從 5:30 或 17:30 開始。",p_en:"um + 時間 oder 時間",p_de:"um + 時間 oder 時間",lv_en:"A1",lv_de:"A1",t:"detime",ic:"clock"},
+  {en:"Um fünf Uhr dreißig oder siebzehn Uhr dreißig beginnt die Parkzeit.",de:"Um fünf Uhr dreißig oder siebzehn Uhr dreißig beginnt die Parkzeit.",zh:"（倒裝）5:30 或 17:30 停車時間開始。",p_en:"時間在前＋倒裝",p_de:"時間在前＋倒裝",lv_en:"A1",lv_de:"A1",t:"detime",ic:"clock"}
 ];
 
 // ── Language state & helpers ──
@@ -2690,24 +2765,31 @@ function recomputePool() {
   const tp = document.getElementById("tsel").value;
   if (tp === "k2000") {
     pool = SENTENCES.filter(s => s.t === "k2000");
+  } else if (tp === "detime") {
+    pool = SENTENCES.filter(s => s.t === "detime");
   } else {
     const lvField = lang === "de" ? "lv_de" : "lv_en";
-    pool = SENTENCES.filter(s => s.t !== "k2000" && (lvVal === "all" || s[lvField] === lvVal) && (tp === "all" || s.t === tp));
+    pool = SENTENCES.filter(s => s.t !== "k2000" && s.t !== "detime" && (lvVal === "all" || s[lvField] === lvVal) && (tp === "all" || s.t === tp));
   }
   document.getElementById("cnt").textContent = pool.length + " 句";
 }
 
 function applyFilter() {
   const tp = document.getElementById("tsel").value;
+  const enTab = document.querySelector('.lt[data-lang="en"]');
   const deTab = document.querySelector('.lt[data-lang="de"]');
   const lsel = document.getElementById("lsel");
+  enTab.classList.remove("disabled");
+  deTab.classList.remove("disabled");
+  lsel.disabled = false;
   if (tp === "k2000") {
     deTab.classList.add("disabled");
     lsel.disabled = true;
     if (lang !== "en") { setLang("en"); }  // 此主題為英文＋中文，停用德文
-  } else {
-    deTab.classList.remove("disabled");
-    lsel.disabled = false;
+  } else if (tp === "detime") {
+    enTab.classList.add("disabled");
+    lsel.disabled = true;
+    if (lang !== "de") { setLang("de"); }  // 此主題為德文時間，停用英文
   }
   recomputePool();
   used = new Set();
@@ -2715,6 +2797,7 @@ function applyFilter() {
   historyIdx = -1;
   document.getElementById("prevbtn").disabled = true;
   if (tp === "k2000") document.getElementById("subt").textContent = "國中小必備 2000 單字 ｜ 2006 句例句";
+  else if (tp === "detime") document.getElementById("subt").textContent = "德文時間說法與例句 ｜ A1";
   next();
 }
 
